@@ -88,6 +88,9 @@
   header.scrolled { border-bottom-color: var(--line); }
   .topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .topline h1 { font-size: 28px; margin: 0; letter-spacing: -.02em; }
+  .top-actions { display: flex; gap: 10px; }
+  .icon-btn.add { background: var(--accent); color: #fff; font-size: 22px; font-weight: 600; box-shadow: 0 3px 10px rgba(47, 125, 99, .3); }
+  @media (prefers-color-scheme: dark) { .icon-btn.add { color: #10231b; } }
   .icon-btn {
     width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
     background: var(--card); box-shadow: var(--shadow); font-size: 19px;
@@ -110,7 +113,7 @@
   }
 
   /* ---------- Liste ---------- */
-  main { padding: 6px 16px calc(150px + env(safe-area-inset-bottom)); }
+  main { padding: 6px 16px calc(100px + env(safe-area-inset-bottom)); }
   .group { margin-top: 16px; }
   .group-head {
     display: flex; align-items: center; justify-content: space-between; width: 100%;
@@ -129,7 +132,7 @@
   .item-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .item-sub { font-size: 13px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; margin-top: 1px; }
   .item-sub > span:not(.badge):not(:first-child)::before { content: "· "; }
-  .badge { font-size: 12px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .badge { font-size: 12px; line-height: 1.4; padding: 1px 7px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
   .badge.warn { background: var(--warn-soft); color: var(--warn); }
   .badge.frost { background: var(--bg); color: var(--muted); }
   .stepper { display: flex; align-items: center; gap: 2px; flex: none; }
@@ -205,7 +208,7 @@
   .idee .del { color: var(--danger); padding: 0 6px; font-size: 18px; flex: none; }
 
   .toast {
-    position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px;
     z-index: 30; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center;
   }
@@ -214,7 +217,7 @@
   /* ---------- Tab-Leiste ---------- */
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
-    display: grid; grid-template-columns: repeat(3, 1fr);
+    display: grid; grid-template-columns: repeat(2, 1fr);
     background: color-mix(in srgb, var(--card) 88%, transparent);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border-top: 1px solid var(--line);
@@ -248,11 +251,15 @@
   /* ---------- Übersicht (Artikel) ---------- */
   .art { border-top: 1px solid var(--line); }
   .art:first-child { border-top: 0; }
-  .art-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 12px 11px 14px; }
-  .art-head .item-main { padding: 0; }
+  .art-head { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 0; }
+  .art-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 0 8px 10px; }
+  .art-main .item-main { padding: 0; }
+  .art-head .stepper { gap: 6px; }
+  .stepper button:disabled { opacity: .3; }
+  @media (max-width: 359px) { .art-head .stepper button { width: 30px; height: 30px; } .art-head .stepper { gap: 4px; } .art-total { font-size: 15px; } }
   .art-total { flex: none; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .art-total small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
-  .chev { flex: none; color: var(--muted); transition: transform .15s; font-size: 18px; width: 14px; text-align: center; }
+  .chev { flex: none; color: var(--muted); transition: transform .15s; font-size: 17px; width: 12px; text-align: center; }
   .art.open .chev { transform: rotate(90deg); }
   .art.empty .item-name, .art.empty .art-total { opacity: .45; }
   .pkgs { background: color-mix(in srgb, var(--bg) 55%, var(--card)); }
@@ -306,7 +313,10 @@
   <header id="header">
     <div class="topline">
       <h1 id="viewTitle">Übersicht</h1>
-      <button class="icon-btn" id="settingsBtn" aria-label="Einstellungen">⚙︎</button>
+      <div class="top-actions">
+        <button class="icon-btn add" id="addBtn" aria-label="Packung hinzufügen">＋</button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Einstellungen">⚙︎</button>
+      </div>
     </div>
     <div id="listControls">
       <div class="search">
@@ -319,17 +329,11 @@
   <div class="banner hidden" id="updateBanner">Für Version 2.0 fehlt noch das Datenbank-Update in Supabase (SQL-Skript ausführen).</div>
   <div class="banner hidden" id="offlineBanner">Keine Verbindung – Änderungen werden evtl. nicht gespeichert.</div>
   <main id="uebersicht"></main>
-  <main id="eintraege" class="hidden"></main>
   <main id="auswertung" class="hidden"></main>
-  <button class="fab" id="addBtn" aria-label="Vorrat hinzufügen">+</button>
   <nav class="tabbar">
     <button class="tab" data-tab="uebersicht">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
       Übersicht
-    </button>
-    <button class="tab" data-tab="eintraege">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>
-      Einträge
     </button>
     <button class="tab" data-tab="auswertung">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5.5" y="11" width="3.2" height="6.5" rx="1"/><rect x="10.4" y="6" width="3.2" height="11.5" rx="1"/><rect x="15.3" y="13.5" width="3.2" height="4" rx="1"/></svg>
@@ -443,10 +447,6 @@
         <span>Nicht vorrätige Lebensmittel in der Übersicht zeigen</span>
         <input type="checkbox" id="showEmptyToggle">
       </label>
-      <label class="toggle-row" style="border-top:1px solid var(--line)">
-        <span>Verbrauchte Packungen in den Einträgen zeigen</span>
-        <input type="checkbox" id="showVerbrauchtToggle">
-      </label>
     </div>
 
     <div class="section-title">Über die App</div>
@@ -518,6 +518,18 @@ const START_TIMEOUT = 10000;   // ms – so lange darf der Start (Sitzung prüfe
 // ================= RELEASE NOTES =================
 // Neue Version: oben einen Eintrag ergänzen. Die App zeigt die Neuerungen einmalig nach dem Update an.
 const RELEASES = [
+  {
+    version: '2.4', datum: '04.12.2026', titel: 'Alles in der Übersicht',
+    punkte: [
+      'Der Tab „Einträge“ ist weggefallen – unten gibt es nur noch „Übersicht“ und „Auswertung“',
+      'Jedes Lebensmittel hat in der Übersicht jetzt − und +',
+      '− nimmt die älteste Packung heraus (nach Einfrierdatum) und markiert sie als verbraucht – mit „Rückgängig“',
+      '+ fügt eine neue Packung mit heutigem Einfrierdatum hinzu, jedes Tippen eine weitere: bei Stück, Packung & Co. mit Menge 1, bei g/kg/ml/l mit derselben Menge wie die zuletzt eingetragene Packung',
+      'Antippen eines Lebensmittels klappt wie bisher die einzelnen Packungen auf, Antippen einer Packung öffnet die Bearbeitung',
+      'Der runde ＋-Knopf (neue Packung mit allen Angaben) sitzt jetzt oben neben dem Zahnrad, damit er die − / + in der Liste nicht verdeckt',
+      'Kürzere Hinweise, z. B. „❄︎ 2/3 ≥ 4 Mon.“ = 2 von 3 Packungen seit mindestens 4 Monaten eingefroren',
+    ],
+  },
   {
     version: '2.3', datum: '30.11.2026', titel: 'Kein Hängen mehr beim Start',
     punkte: [
@@ -629,8 +641,8 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 
 // ================= ZUSTAND =================
-const TABS = ['uebersicht', 'eintraege', 'auswertung'];
-const TITEL = { uebersicht: 'Übersicht', eintraege: 'Einträge', auswertung: 'Auswertung' };
+const TABS = ['uebersicht', 'auswertung'];
+const TITEL = { uebersicht: 'Übersicht', auswertung: 'Auswertung' };
 const state = {
   vorraete: [],      // = Packungen
   artikel: [], kategorien: [], lagerorte: [],
@@ -640,10 +652,9 @@ const state = {
   collapsed: new Set(load('collapsed2', [])),   // Schlüssel "u:<kat>" bzw. "e:<kat>"
   expanded: new Set(),                          // aufgeklappte Artikel in der Übersicht
   showEmpty: load('showEmpty', true),
-  showVerbraucht: load('showVerbraucht', false),
   editingId: null,
   user: null,
-  tab: (t => TABS.includes(t) ? t : (t === 'vorraete' ? 'eintraege' : 'uebersicht'))(load('tab', 'uebersicht')),
+  tab: (t => TABS.includes(t) ? t : 'uebersicht')(load('tab', 'uebersicht')),
 };
 const pendingSaves = new Map(); // id -> Timer (verzögertes Speichern bei +/-)
 let channel = null;
@@ -878,7 +889,7 @@ function setOffline(off) { $('offlineBanner').classList.toggle('hidden', !off); 
 
 // ================= ANZEIGE =================
 function render() {
-  renderChips(); renderUebersicht(); renderEintraege(); renderAuswertung(); renderTabs();
+  renderChips(); renderUebersicht(); renderAuswertung(); renderTabs();
   if ($('settingsSheet').classList.contains('open')) renderSettings();
 }
 
@@ -904,9 +915,9 @@ document.querySelector('.tabbar').addEventListener('click', (e) => {
 function zeigeIn(tab, { kategorie = null, ort = null } = {}) {
   state.suche = ''; $('search').value = '';
   state.ort = ort ?? 'alle';
-  const prefix = tab === 'uebersicht' ? 'u:' : 'e:';
+  const prefix = 'u:';
   if (kategorie) { state.collapsed.delete(prefix + kategorie); save('collapsed2', [...state.collapsed]); }
-  renderChips(); renderUebersicht(); renderEintraege();
+  renderChips(); renderUebersicht();
   switchTab(tab);
   if (kategorie) {
     const el = $(tab).querySelector(`[data-group="${CSS.escape(kategorie)}"]`);
@@ -926,7 +937,7 @@ $('locationChips').addEventListener('click', (e) => {
   state.ort = b.dataset.ort === 'alle' ? 'alle' : Number(b.dataset.ort);
   render();
 });
-$('search').addEventListener('input', (e) => { state.suche = e.target.value.trim(); renderUebersicht(); renderEintraege(); });
+$('search').addEventListener('input', (e) => { state.suche = e.target.value.trim(); renderUebersicht(); });
 window.addEventListener('scroll', () => $('header').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
 
 function gruppenKopf(prefix, g, anzahl, q) {
@@ -944,7 +955,10 @@ function toggleGruppe(t) {
   t.closest('.group').classList.toggle('collapsed');
 }
 
-// ================= TAB 1: ÜBERSICHT (zusammengefasst) =================
+// ================= TAB 1: ÜBERSICHT (zusammengefasst, mit − / +) =================
+const nachAlter = (x, y) => (x.eingefroren_am || '9999').localeCompare(y.eingefroren_am || '9999') ||
+  String(x.erstellt_am || '').localeCompare(String(y.erstellt_am || '')) || ((Number(x.id) || 0) - (Number(y.id) || 0));
+
 function renderUebersicht() {
   const q = state.suche.toLowerCase();
   const arts = [...artikelGruppen().values()]
@@ -960,25 +974,32 @@ function renderUebersicht() {
     return `<section class="group ${collapsed ? 'collapsed' : ''}" data-group="${g.key}">${kopf}
       <div class="items">${g.items.map(a => {
         const leer = !a.da.length;
-        const pk = [...a.da].sort((x, y) => (x.eingefroren_am || '9999').localeCompare(y.eingefroren_am || '9999'));
+        const pk = [...a.da].sort(nachAlter);
         const sub = [];
         if (leer) sub.push('<span class="badge frost">nicht vorrätig</span>');
         // Kein Einfrierdatum auf Artikel-Ebene – nur ein Hinweis, wenn Packungen zu lange eingefroren sind
         const alt = pk.filter(istLange).length;
-        if (alt) sub.push(`<span class="badge warn">❄︎ ${pk.length === 1 ? `≥ ${EINFRIER_MONATE} Mon. eingefroren` : `${alt} von ${pk.length} Pkg. ≥ ${EINFRIER_MONATE} Mon.`}</span>`);
+        if (alt) sub.push(`<span class="badge warn">❄︎ ${pk.length === 1 ? `≥ ${EINFRIER_MONATE} Mon.` : `${alt}/${pk.length} ≥ ${EINFRIER_MONATE} Mon.`}</span>`);
         const frueh = pk.filter(v => v.ablaufdatum).sort((x, y) => x.ablaufdatum.localeCompare(y.ablaufdatum))[0];
         const ab = frueh && ablaufInfo(frueh.ablaufdatum);
         if (ab) sub.push(`<span class="badge ${ab.warn ? 'warn' : ''}">${esc(ab.text)}</span>`);
         const offen = !leer && state.expanded.has(a.key);
+        const key = esc(a.key);
         return `<div class="art ${leer ? 'empty' : ''} ${offen ? 'open' : ''}">
-          <button class="art-head" ${leer ? `data-neu="${esc(a.name)}"` : `data-expand="${esc(a.key)}"`}>
-            <div class="item-main">
-              <div class="item-name">${esc(a.name)}</div>
-              ${sub.length ? `<div class="item-sub">${sub.join('')}</div>` : ''}
+          <div class="art-head">
+            <button class="art-main" ${leer ? `data-neu="${esc(a.name)}"` : `data-expand="${key}"`}>
+              <span class="chev">${leer ? '' : '›'}</span>
+              <div class="item-main">
+                <div class="item-name">${esc(a.name)}</div>
+                ${sub.length ? `<div class="item-sub">${sub.join('')}</div>` : ''}
+              </div>
+              <div class="art-total">${leer ? '–' : esc(summe(a.da))}${leer ? '' : `<small>${packungen(a.da.length)}</small>`}</div>
+            </button>
+            <div class="stepper">
+              <button data-minus="${key}" ${leer ? 'disabled' : ''} aria-label="Älteste Packung entnehmen">−</button>
+              <button data-plus="${key}" aria-label="Packung hinzufügen">+</button>
             </div>
-            <div class="art-total">${leer ? '–' : esc(summe(a.da))}${leer ? '' : `<small>${packungen(a.da.length)}</small>`}</div>
-            <span class="chev">${leer ? '＋' : '›'}</span>
-          </button>
+          </div>
           ${offen ? `<div class="pkgs">${pk.map(v => {
             const e = einfrierInfo(v.eingefroren_am), b = ablaufInfo(v.ablaufdatum);
             const teile = [];
@@ -993,89 +1014,85 @@ function renderUebersicht() {
 }
 $('uebersicht').addEventListener('click', (e) => {
   const t = e.target.closest('[data-toggle]'); if (t) return toggleGruppe(t);
-  const ed = e.target.closest('[data-edit]'); if (ed) return openItem(Number(ed.dataset.edit));
+  const m = e.target.closest('[data-minus]'); if (m) return entnehmen(m.dataset.minus);
+  const p = e.target.closest('[data-plus]'); if (p) return hinzufuegen(p.dataset.plus);
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { const id = Number(ed.dataset.edit); if (Number.isFinite(id)) openItem(id); return; }
   const n = e.target.closest('[data-neu]'); if (n) return openItem(null, { name: n.dataset.neu });
   const x = e.target.closest('[data-expand]');
   if (x) { const k = x.dataset.expand; state.expanded.has(k) ? state.expanded.delete(k) : state.expanded.add(k); renderUebersicht(); }
 });
 
-// ================= TAB 2: EINTRÄGE (einzelne Packungen) =================
-function renderEintraege() {
-  const q = state.suche.toLowerCase();
-  const items = state.vorraete
-    .map(v => ({ v, art: artikelVon(v) }))
-    .filter(({ v, art }) =>
-      (state.ort === 'alle' || v.lagerort_id === state.ort) &&
-      (state.showVerbraucht || aktiv(v)) &&
-      (!q || art.name.toLowerCase().includes(q) || (v.notiz || '').toLowerCase().includes(q)));
-  if (!items.length) {
-    $('eintraege').innerHTML = `<div class="empty-state">${state.vorraete.length ? 'Nichts gefunden.' : 'Noch keine Vorräte – tippe auf +.'}</div>`;
-    return;
-  }
-  const zeigeOrt = state.ort === 'alle' && state.lagerorte.length > 1;
-  $('eintraege').innerHTML = nachKategorie(items, i => i.art.kategorie_id).map(g => {
-    g.items.sort((a, b) => (aktiv(b.v) - aktiv(a.v)) || a.art.name.localeCompare(b.art.name, 'de') ||
-      (a.v.eingefroren_am || '9999').localeCompare(b.v.eingefroren_am || '9999'));
-    const [collapsed, kopf] = gruppenKopf('e:', g, g.items.filter(i => aktiv(i.v)).length, q);
-    return `<section class="group ${collapsed ? 'collapsed' : ''}" data-group="${g.key}">${kopf}
-      <div class="items">${g.items.map(({ v, art }) => {
-        const weg = !aktiv(v);
-        const sub = [];
-        if (weg) sub.push(`<span class="badge warn">verbraucht ${esc(kurzDatum(v.verbraucht_am))}</span>`);
-        const ab = ablaufInfo(v.ablaufdatum);
-        if (ab) sub.push(`<span class="badge ${ab.warn && !weg ? 'warn' : ''}">${esc(ab.text)}</span>`);
-        const ef = einfrierInfo(v.eingefroren_am);
-        if (ef) sub.push(`<span class="badge ${ef.warn && !weg ? 'warn' : 'frost'}">❄︎ ${esc(ef.text)}</span>`);
-        if (zeigeOrt && ortName(v.lagerort_id)) sub.push(`<span>${esc(ortName(v.lagerort_id))}</span>`);
-        if (v.notiz) sub.push(`<span>${esc(v.notiz)}</span>`);
-        return `
-        <div class="item ${weg ? 'empty' : ''}" data-id="${v.id}">
-          <button class="item-main" data-edit="${v.id}">
-            <div class="item-name">${esc(art.name)}</div>
-            ${sub.length ? `<div class="item-sub">${sub.join('')}</div>` : ''}
-          </button>
-          <div class="stepper">
-            <button data-step="-1" data-id="${v.id}" aria-label="weniger">−</button>
-            <div class="qty">${nf.format(Number(v.menge))} <small>${esc(v.einheit)}</small></div>
-            <button data-step="1" data-id="${v.id}" aria-label="mehr">+</button>
-          </div>
-        </div>`;
-      }).join('')}</div></section>`;
-  }).join('');
+// ================= − / + IN DER ÜBERSICHT =================
+// Laufende Speichervorgänge: solange einer läuft, wird nicht neu geladen (sonst „springt“ die Anzeige)
+async function mitSperre(fn) {
+  const k = Symbol(); pendingSaves.set(k, true);
+  try { return await fn(); }
+  finally { pendingSaves.delete(k); if (!pendingSaves.size) loadAll(); }
 }
-$('eintraege').addEventListener('click', (e) => {
-  const t = e.target.closest('[data-toggle]'); if (t) return toggleGruppe(t);
-  const s = e.target.closest('[data-step]'); if (s) return changeMenge(Number(s.dataset.id), Number(s.dataset.step));
-  const ed = e.target.closest('[data-edit]'); if (ed) openItem(Number(ed.dataset.edit));
-});
+function speichern(id, payload, text = 'Speichern fehlgeschlagen') {
+  return mitSperre(async () => {
+    const { error } = await db.from('vorraete').update(payload).eq('id', id);
+    if (error) fehler(error, text);
+  });
+}
 
-// ================= MENGE +/- (nur in den Einträgen) =================
-function speichernSpaeter(v) {
-  clearTimeout(pendingSaves.get(v.id));
-  pendingSaves.set(v.id, setTimeout(async () => {
-    const { error } = await db.from('vorraete').update({ menge: v.menge, verbraucht_am: v.verbraucht_am ?? null }).eq('id', v.id);
-    pendingSaves.delete(v.id);
-    if (error) fehler(error, 'Menge nicht gespeichert');
-    if (!pendingSaves.size) loadAll();
-  }, 600));
-}
-function changeMenge(id, richtung) {
-  const v = state.vorraete.find(x => x.id === id); if (!v) return;
-  const vorher = Number(v.menge);
-  const neu = Math.max(0, Math.round((vorher + richtung * schritt(v.einheit)) * 100) / 100);
-  if (neu === vorher && !(richtung > 0 && v.verbraucht_am)) return;
-  if (richtung > 0 && v.verbraucht_am) {           // verbrauchte Packung wieder zurückholen
-    v.verbraucht_am = null; v.menge = neu || schritt(v.einheit);
-  } else {
-    v.menge = neu;
-  }
-  if (v.menge === 0 && !v.verbraucht_am) {         // bei 0 automatisch als verbraucht markieren
-    v.verbraucht_am = new Date().toISOString();
-    const wieder = vorher || schritt(v.einheit);
-    toast(`„${artikelVon(v).name}“ verbraucht`, { label: 'Rückgängig', fn: () => { v.menge = wieder; v.verbraucht_am = null; render(); speichernSpaeter(v); } });
-  }
+// − : älteste Packung (nach Einfrierdatum) als verbraucht markieren
+function entnehmen(key) {
+  const a = artikelGruppen().get(key); if (!a) return;
+  const v = a.pakete
+    .filter(x => aktiv(x) && Number.isFinite(Number(x.id)) && (state.ort === 'alle' || x.lagerort_id === state.ort))
+    .sort(nachAlter)[0];
+  if (!v) return;
+  v.verbraucht_am = new Date().toISOString();
   render();
-  speichernSpaeter(v);
+  speichern(v.id, { verbraucht_am: v.verbraucht_am }, 'Entnehmen fehlgeschlagen');
+  toast(`„${a.name}“: älteste Packung entnommen (${mengeText(v)}${v.eingefroren_am ? ', ❄︎ ' + kurzDatum(v.eingefroren_am) : ''})`, {
+    label: 'Rückgängig',
+    fn: () => { v.verbraucht_am = null; render(); speichern(v.id, { verbraucht_am: null }); },
+  });
+}
+
+// + : neue Packung mit heutigem Einfrierdatum
+const GEWICHTS_EINHEITEN = ['g', 'kg', 'ml', 'l'];
+let neuZaehler = 0;
+async function hinzufuegen(key) {
+  if (state.artikelFehlt) { toast('Bitte zuerst das Datenbank-Update in Supabase ausführen'); return; }
+  const a = artikelGruppen().get(key); if (!a) return;
+  // Vorlage = zuletzt eingetragene Packung dieses Lebensmittels
+  const vorlage = [...a.pakete].sort((x, y) => String(y.erstellt_am || '').localeCompare(String(x.erstellt_am || '')) || ((Number(y.id) || 0) - (Number(x.id) || 0)))[0];
+  const einheit = vorlage?.einheit || a.einheit || 'Stück';
+  // Stück, Packung & Co.: immer 1 – bei g/kg/ml/l wäre „1“ sinnlos, dort gilt die Menge der letzten Packung
+  const menge = GEWICHTS_EINHEITEN.includes(einheit) && Number(vorlage?.menge) > 0 ? Number(vorlage.menge) : 1;
+  const row = {
+    name: a.name, artikel_id: a.id, kategorie_id: a.kategorie_id ?? null,
+    menge, einheit,
+    lagerort_id: state.ort !== 'alle' ? state.ort : (vorlage?.lagerort_id ?? state.lagerorte[0]?.id ?? null),
+    eingefroren_am: heuteISO(),
+  };
+  const temp = { ...row, id: 'neu' + (++neuZaehler), erstellt_am: new Date().toISOString() };
+  state.vorraete.push(temp);
+  render();
+  await mitSperre(async () => {
+    try {
+      if (!row.artikel_id) { const art = await ensureArtikel(a.name, row.kategorie_id, einheit); row.artikel_id = art.id; }
+      const { data, error } = await db.from('vorraete').insert(row).select().single();
+      if (error) throw error;
+      Object.assign(temp, data);
+      toast(`„${a.name}“: ${mengeText(temp)} hinzugefügt`, {
+        label: 'Rückgängig',
+        fn: () => mitSperre(async () => {
+          state.vorraete = state.vorraete.filter(x => x !== temp); render();
+          const { error: err } = await db.from('vorraete').delete().eq('id', temp.id);
+          if (err) fehler(err, 'Rückgängig fehlgeschlagen');
+        }),
+      });
+    } catch (err) {
+      state.vorraete = state.vorraete.filter(x => x !== temp);
+      render();
+      fehler(err, 'Hinzufügen fehlgeschlagen');
+    }
+  });
 }
 
 // ================= TAB 3: AUSWERTUNG =================
@@ -1107,7 +1124,7 @@ function renderAuswertung() {
 
   let html = `
     <div class="stats">
-      <button class="stat ok" data-goto="eintraege"><div class="zahl">${da.length}</div><div class="label">Packungen vorhanden</div></button>
+      <button class="stat ok" data-goto="liste"><div class="zahl">${da.length}</div><div class="label">Packungen vorhanden</div></button>
       <button class="stat ${bald.length ? 'warn' : ''}" data-goto="aw-bald"><div class="zahl">${bald.length}</div><div class="label">bald ablaufend</div></button>
       <button class="stat ${lange.length ? 'warn' : ''}" data-goto="aw-lange"><div class="zahl">${lange.length}</div><div class="label">≥ ${EINFRIER_MONATE} Mon. eingefroren</div></button>
     </div>`;
@@ -1157,10 +1174,10 @@ $('auswertung').addEventListener('click', (e) => {
   const ed = e.target.closest('[data-edit]'); if (ed) return openItem(Number(ed.dataset.edit));
   const n = e.target.closest('[data-neu]'); if (n) return openItem(null, { name: n.dataset.neu });
   const k = e.target.closest('[data-kat]'); if (k) return zeigeIn('uebersicht', { kategorie: k.dataset.kat });
-  const o = e.target.closest('[data-ort-goto]'); if (o) return zeigeIn('eintraege', { ort: Number(o.dataset.ortGoto) });
+  const o = e.target.closest('[data-ort-goto]'); if (o) return zeigeIn('uebersicht', { ort: Number(o.dataset.ortGoto) });
   const g = e.target.closest('[data-goto]');
   if (g) {
-    if (g.dataset.goto === 'eintraege') return zeigeIn('eintraege');
+    if (g.dataset.goto === 'liste') return zeigeIn('uebersicht');
     const el = $(g.dataset.goto);
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $('header').offsetHeight - 8, behavior: 'smooth' });
   }
@@ -1355,7 +1372,6 @@ function anzahlFuer(table, id) {
 
 function renderSettings() {
   $('showEmptyToggle').checked = state.showEmpty;
-  $('showVerbrauchtToggle').checked = state.showVerbraucht;
   const rows = (list, table) => list.map(x => `<div class="list-row">
       <input value="${esc(x.name)}" data-rename="${table}" data-id="${x.id}" aria-label="Name">
       <span style="color:var(--muted);font-size:13px">${anzahlFuer(table, x.id)}</span>
@@ -1374,9 +1390,6 @@ function renderSettings() {
 
 $('showEmptyToggle').addEventListener('change', (e) => {
   state.showEmpty = e.target.checked; save('showEmpty', state.showEmpty); renderUebersicht();
-});
-$('showVerbrauchtToggle').addEventListener('change', (e) => {
-  state.showVerbraucht = e.target.checked; save('showVerbraucht', state.showVerbraucht); renderEintraege();
 });
 
 async function addEintrag(table, inputId) {
